@@ -1,2 +1,2 @@
-HTTP_USER,HTTP_PASSWORD,SERVER_URL,GET_IMAGE,UPLOAD_IMAGE
-uploader,supersecretpassword1,"http://some-super-server.com/","img-get","img-put"
+HTTP_USER,HTTP_PASSWORD,SERVER_URL,GET_IMAGE,UPLOAD_IMAGE,RESIZE_TO
+uploader,supersecretpassword1,"http://some-super-server.com/","img-get","img-put",512x512

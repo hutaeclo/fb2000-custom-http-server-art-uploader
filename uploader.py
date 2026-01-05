@@ -8,6 +8,7 @@ import urllib
 import urllib.parse
 import datetime
 import mimetypes
+import subprocess
 
 # make sure requests is installed
 import requests
@@ -18,6 +19,7 @@ HTTP_PASS = "HTTP_PASSWORD"
 IMG_GET = "GET_IMAGE"
 IMG_PUT = "UPLOAD_IMAGE"
 BASE_URL = "SERVER_URL"
+DIMENSIONS = "RESIZE_TO"
 
 try:
     settings_location = pathlib.Path("./uploader_config.csv").resolve()
@@ -28,18 +30,51 @@ try:
             raise ValueError("No rows in the config")
         settings = rows[0]
 
+    should_resize = False
+    height, width = -1, -1
+    if DIMENSIONS in settings.keys():
+        items = settings[DIMENSIONS].split("x")
+        if len(items) < 2:
+            raise ValueError(f"{DIMENSIONS} requires two whole numbers separated by \'x\'")
+        items = [int(it) for it in items]
+        height, width = items[0], items[1]
+        if height > 1 or width > 1:
+            should_resize = True
+
     sys.stdin = io.TextIOWrapper(sys.stdin.buffer, newline="", encoding="utf-8")
     raw_filepath = sys.stdin.read().strip()
     filepath = pathlib.Path(raw_filepath).resolve()
-    dot_limited_filename = filepath.name.split(".")
-    if len(dot_limited_filename) < 1:
+    dot_separated_filename = filepath.name.split(".")
+    if len(dot_separated_filename) < 1:
         extension = ""
     else:
-        extension = f".{dot_limited_filename[-1]}"
+        extension = f".{dot_separated_filename[-1]}"
     content_type, _ = mimetypes.guess_type(filepath.name)
 
-    with open(filepath, "rb") as cover_art_file:
-        cover_art_file_data = cover_art_file.read()
+    if should_resize:
+        # resizing to a png
+        extension = ".png"
+        video_filter = f"scale={width}:{height}"
+        ffmpeg_args = [
+            "ffmpeg", "-loglevel", "quiet", "-xerror",
+            "-i", str(filepath), "-vf", video_filter, "-update", "true", "-frames:v", "1",
+            "-f", "image2pipe", "-vcodec", "png", "pipe:1"
+        ]
+        ffmpeg_job = subprocess.run(
+            args=ffmpeg_args,
+            capture_output=True,
+            timeout=10,
+            creationflags=subprocess.CREATE_NO_WINDOW
+        )
+        if ffmpeg_job.returncode != 0:
+            print(ffmpeg_job.stderr)
+            raise RuntimeError("FFMPEG error")
+        if not isinstance(ffmpeg_job.stdout, bytes):
+            raise RuntimeError("FFMPEG did not return a resized file")
+        cover_art_file_data: bytes = ffmpeg_job.stdout
+    else:
+        with open(filepath, "rb") as cover_art_file:
+            cover_art_file_data = cover_art_file.read()
 
     md5_hash = hashlib.md5(cover_art_file_data).hexdigest()
     now = datetime.datetime.now(tz=datetime.UTC)
