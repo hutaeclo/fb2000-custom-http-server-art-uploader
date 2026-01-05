@@ -7,6 +7,7 @@ import pathlib
 import urllib
 import urllib.parse
 import datetime
+import mimetypes
 
 # make sure requests is installed
 import requests
@@ -28,13 +29,14 @@ try:
         settings = rows[0]
 
     sys.stdin = io.TextIOWrapper(sys.stdin.buffer, newline="", encoding="utf-8")
-    filename = sys.stdin.read().strip()
-    filepath = pathlib.Path(filename).resolve()
+    raw_filepath = sys.stdin.read().strip()
+    filepath = pathlib.Path(raw_filepath).resolve()
     dot_limited_filename = filepath.name.split(".")
     if len(dot_limited_filename) < 1:
         extension = ""
     else:
         extension = f".{dot_limited_filename[-1]}"
+    content_type, _ = mimetypes.guess_type(filepath.name)
 
     with open(filepath, "rb") as cover_art_file:
         cover_art_file_data = cover_art_file.read()
@@ -52,17 +54,16 @@ try:
     if len(url_get) > 254:
         raise ValueError(f"URL too long: {url_get}")
 
-    # request = requests.put(
-    #     url=url_put,
-    #     auth=auth,
-    #     files={
-    #         "file": (filename_for_upload, cover_art_file_data)
-    #     }
-    # )
-    #
-    # if not request.ok:
-    #     print(request.text[:1000])
-    #     exit(1)
+    request = requests.put(
+        url=url_put,
+        auth=auth,
+        data=cover_art_file_data,
+        headers={"Content-Type": content_type}
+    )
+
+    if not request.ok:
+        print(request.text[:1000])
+        raise RuntimeError("Request error")
 
     print(url_get, end='')
 
