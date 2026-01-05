@@ -1,7 +1,7 @@
 <a name="up"></a>
 # HTTP server uploader script for foobar2000 Discord Rich Presence Integration plugin 
 
-This script lets foobar2000 upload album cover of currently played song for displaying it in Discord Rich Presence to a configured HTTP server (possibly self-hosted).
+This script lets foobar2000 upload album cover of currently played song for displaying it in Discord Rich Presence to a configured HTTP server (possibly also self-hosted).
 
 <a name="how-to-use"></a>
 ## How to use
@@ -63,3 +63,13 @@ HTTP server, *at the very least*, has to:
 **It is highly encouraged that the HTTP server supports HTTPS due to security concerns.**
 
 Note that the example configuration allows everyone to read uploaded album covers without any authentication.
+
+### Files
+If client (uploader script) does not resize files, it will attempt uploading the file provided by the plugin; otherwise the resized file, always of the PNG format.
+
+The scheme for file names is as follows:
+```
+<client utc day>-<client utc month>-<client utc year>-<client utc hour>-<client utc minute>-<client utc second>--<md5 hash of the uploaded file>.<extension>
+```
+
+**It is server's owner's responsibility to correctly manage uploaded files.**
