@@ -47,8 +47,12 @@ try:
     filename_for_upload = f"{datetime_part}--{md5_hash}{extension}"
 
     auth = requests.auth.HTTPBasicAuth(settings[HTTP_USER], settings[HTTP_PASS])
-    url_put_base = f"{urllib.parse.urljoin(settings[BASE_URL], settings[IMG_PUT])}/"
-    url_get_base = f"{urllib.parse.urljoin(settings[BASE_URL], settings[IMG_GET])}/"
+    url_put_base = f"{urllib.parse.urljoin(settings[BASE_URL], settings[IMG_PUT])}"
+    if len(settings[IMG_PUT]) > 0:
+        url_put_base += "/"
+    url_get_base = f"{urllib.parse.urljoin(settings[BASE_URL], settings[IMG_GET])}"
+    if len(settings[IMG_GET]) > 0:
+        url_get_base += "/"
     url_put = urllib.parse.urljoin(url_put_base, filename_for_upload)
     url_get = urllib.parse.urljoin(url_get_base, filename_for_upload)
     if len(url_get) > 254:
