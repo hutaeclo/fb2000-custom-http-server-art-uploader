@@ -1,20 +1,20 @@
 <a name="up"></a>
 # HTTP server uploader script for foobar2000 Discord Rich Presence Integration plugin 
 
-This script lets foobar2000 upload album cover of currently played song for displaying it in Discord Rich Presence to a configured HTTP server (possibly also self-hosted).
+This script lets foobar2000 upload an album cover of a currently played song for displaying it in Discord Rich Presence to a configured HTTP server (possibly also self-hosted).
 
 <a name="how-to-use"></a>
 ## How to use
 
 This script is intended to be used with the [foobar2000 Discord Rich Presence Integration plugin](https://theqwertiest.github.io/foo_discord_rich/). It is an art uploader script as described in [uploading artwork section](https://theqwertiest.github.io/foo_discord_rich/docs/features/advanced_users/art_upload) for the plugin.
 
-Before usage, make sure to have installed Python 3.11 or newer with [requests](https://requests.readthedocs.io/en/latest/user/install/#install) library. For optional resizing of album covers, make sure you have installed [FFMPEG](https://ffmpeg.org/). The plugin versions older than 2.0.1 were **not** tested.
+Before usage, make sure to have installed Python 3.11 or newer with the [requests](https://requests.readthedocs.io/en/latest/user/install/#install) library. For optional resizing of album covers, make sure you have installed [FFMPEG](https://ffmpeg.org/). The plugin versions older than 2.0.1 were **not** tested.
 
-Note the full path for the python executable (you can use `where python` or `where python3` command in the Windows commandline for retrieving the path). 
+Note the full path for the python executable (you can use `where python` or `where python3` commands in the Windows commandline for retrieving the path). 
 
 Put script file (`uploader.py`) in a place of choice and note the full path to the file.
 
-Put uploader configuration file (`uploader_config.csv`) in the directory from which foobar2000 is run (i.e. usually where `foobar2000.exe` resides) and fill it out as per [Configuration](#config).
+Put the uploader configuration file (`uploader_config.csv`) in the directory from which foobar2000 is run (i.e. usually where `foobar2000.exe` resides) and fill it out as per [Configuration](#config).
 
 In foobar2000, select `File > Preferences`, then `Tools > Discord Rich Presence Integration`, then select `Advanced` tab. 
 
